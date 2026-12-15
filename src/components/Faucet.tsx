@@ -1,5 +1,6 @@
 import { Match, Switch, createSignal } from "solid-js";
-import { createRouteAction, useSearchParams } from "solid-start";
+import { useSearchParams } from "@solidjs/router";
+import { createFormAction } from "~/lib/formAction";
 import {setToken, token} from "~/stores/auth";
 import {api} from "~/api/client";
 
@@ -54,7 +55,7 @@ function Tx(props: { result: any; error: any }) {
 }
 
 export function Faucet() {
-  const [sendResult, { Form }] = createRouteAction(
+  const [sendResult, { Form }] = createFormAction(
     async (formData: FormData) => {
       // If all else fails give them 1mil sats for trying
       const howMuchSats = parseInt(

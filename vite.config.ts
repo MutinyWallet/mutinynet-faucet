@@ -1,14 +1,7 @@
-import solid from "solid-start/vite";
+import { solidStart } from "@solidjs/start/config";
+import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [solid()],
-  optimizeDeps: {
-    disabled: false,
-  },
-  build: {
-    commonjsOptions: {
-      include: [],
-    },
-  },
+  plugins: [solidStart({ middleware: "./src/middleware.ts" }), nitro()],
 });

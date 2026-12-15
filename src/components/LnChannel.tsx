@@ -1,5 +1,5 @@
 import { createSignal, Match, Switch } from "solid-js";
-import { createRouteAction } from "solid-start";
+import { createFormAction } from "~/lib/formAction";
 import {setToken, token} from "~/stores/auth";
 import {api} from "~/api/client";
 
@@ -54,7 +54,7 @@ function Pop(props: any) {
 }
 
 export function LnChannel() {
-  const [sendResult, { Form }] = createRouteAction(
+  const [sendResult, { Form }] = createFormAction(
     async (formData: FormData) => {
       const connectionString = formData.get("connectionString")?.toString();
 

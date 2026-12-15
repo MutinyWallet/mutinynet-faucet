@@ -1,9 +1,9 @@
 {
   "name": "mutinynet-faucet",
   "scripts": {
-    "dev": "solid-start dev",
-    "build": "node scripts/generate-agent-skills.mjs && solid-start build",
-    "start": "solid-start start",
+    "dev": "vite dev",
+    "build": "node scripts/generate-agent-skills.mjs && vite build",
+    "start": "node .output/server/index.mjs",
     "test": "node --test"
   },
   "type": "module",
@@ -11,21 +11,20 @@
     "@types/qrcode": "^1.5.6",
     "autoprefixer": "^10.6.1",
     "postcss": "^8.5.29",
-    "solid-start-node": "^0.2.32",
     "tailwindcss": "^3.4.19",
-    "typescript": "^4.9.5",
-    "vite": "^4.5.14"
+    "typescript": "^5.9.3"
   },
   "dependencies": {
     "@nostr-dev-kit/ndk": "^0.8.23",
-    "@solidjs/meta": "^0.28.7",
-    "@solidjs/router": "^0.8.4",
+    "@solidjs/meta": "^0.29.8",
+    "@solidjs/router": "^1.0.3",
+    "@solidjs/start": "^2.2.5",
+    "nitro": "3.0.261211-rc",
     "qrcode": "^1.5.4",
     "solid-js": "^1.9.17",
-    "solid-start": "^0.2.32",
-    "undici": "^6.29.1"
+    "vite": "^8.0.0"
   },
   "engines": {
-    "node": ">=22.18"
+    "node": ">=24"
   }
 }
