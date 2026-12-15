@@ -1,6 +1,6 @@
 import {setToken, token} from "~/stores/auth";
 import { Match, Switch } from "solid-js";
-import { createRouteAction } from "solid-start";
+import { createFormAction } from "~/lib/formAction";
 import {api} from "~/api/client";
 
 const FAUCET_API_URL = import.meta.env.VITE_FAUCET_API;
@@ -51,7 +51,7 @@ function Pop(props: any) {
 }
 
 export function LnFaucet() {
-  const [sendResult, { Form }] = createRouteAction(
+  const [sendResult, { Form }] = createFormAction(
     async (formData: FormData) => {
       let bolt11 = formData.get("bolt11")?.toString();
 

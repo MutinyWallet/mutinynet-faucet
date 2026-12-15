@@ -1,5 +1,5 @@
 import { Match, Show, Switch, createSignal } from "solid-js";
-import { createRouteAction } from "solid-start";
+import { createFormAction } from "~/lib/formAction";
 import { api } from "~/api/client";
 import { pinnedSats } from "./destinationAmount";
 
@@ -49,7 +49,7 @@ export function Arkade() {
   const [amount, setAmount] = createSignal("50000");
   const pinned = () => pinnedSats(typed());
   const tooBig = () => (pinned() ?? 0) > MAX_SATS;
-  const [sendResult, { Form }] = createRouteAction(async (formData: FormData) => {
+  const [sendResult, { Form }] = createFormAction(async (formData: FormData) => {
     const destination = (formData.get("destination")?.toString() ?? "").replace(/^"|"$/g, "").trim();
     // The backend reads sats as a ceiling, so a destination's own amount stands in for the hidden field.
     const sats = pinnedSats(destination) ?? parseInt(formData.get("how_much")?.toString() ?? "50000");

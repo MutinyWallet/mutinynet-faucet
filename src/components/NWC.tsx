@@ -1,5 +1,5 @@
 import { Match, Switch, createSignal } from "solid-js";
-import { createRouteAction } from "solid-start";
+import { createFormAction } from "~/lib/formAction";
 
 import NDK, { NDKEvent, NDKPrivateKeySigner } from "@nostr-dev-kit/ndk";
 import {api} from "~/api/client";
@@ -247,7 +247,7 @@ function Zapper(props: { nwc: NWCInfo }) {
 }
 
 export function NWC() {
-  const [nwcResult, { Form }] = createRouteAction(
+  const [nwcResult, { Form }] = createFormAction(
     async (formData: FormData) => {
       const nwcString = formData.get("nwc")?.toString();
 

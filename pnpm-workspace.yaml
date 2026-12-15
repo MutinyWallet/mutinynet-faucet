@@ -1,7 +1,15 @@
-allowBuilds:
-  esbuild: true
-
 overrides:
-  axios: ^0.34.0
   postcss-selector-parser: ^6.1.5
-  undici: ^6.29.1
+  # ndk 0.8 lists its build and lint tooling as runtime dependencies but
+  # never imports them; dropping them removes vulnerable eslint, glob and
+  # esbuild versions from the tree.
+  "@nostr-dev-kit/ndk>eslint": "-"
+  "@nostr-dev-kit/ndk>@typescript-eslint/eslint-plugin": "-"
+  "@nostr-dev-kit/ndk>@typescript-eslint/parser": "-"
+  "@nostr-dev-kit/ndk>eslint-config-prettier": "-"
+  "@nostr-dev-kit/ndk>eslint-plugin-import": "-"
+  "@nostr-dev-kit/ndk>esbuild": "-"
+  "@nostr-dev-kit/ndk>esbuild-plugin-alias": "-"
+  "@nostr-dev-kit/ndk>esm-loader-typescript": "-"
+  "@nostr-dev-kit/ndk>tsd": "-"
+  "@nostr-dev-kit/ndk>node-fetch": "-"
