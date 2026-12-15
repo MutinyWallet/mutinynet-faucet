@@ -4,6 +4,8 @@ import { api } from "~/api/client";
 import { pinnedSats } from "./destinationAmount";
 
 const SIMPLE_BUTTON = "btn-secondary mt-2";
+// Mirrors the backend's MAX_SEND_AMOUNT, so an oversized invoice is caught before sending.
+const MAX_SATS = 1_000_000;
 
 const RAILS: Record<string, string> = {
   ark: "Arkade",
@@ -46,6 +48,7 @@ export function Arkade() {
   const [typed, setTyped] = createSignal("");
   const [amount, setAmount] = createSignal("50000");
   const pinned = () => pinnedSats(typed());
+  const tooBig = () => (pinned() ?? 0) > MAX_SATS;
   const [sendResult, { Form }] = createRouteAction(async (formData: FormData) => {
     const destination = (formData.get("destination")?.toString() ?? "").replace(/^"|"$/g, "").trim();
     // The backend reads sats as a ceiling, so a destination's own amount stands in for the hidden field.
@@ -89,11 +92,14 @@ export function Arkade() {
           <Show when={typed().trim() && pinned() === undefined}>
             <div class="flex flex-col gap-2 sm:w-48">
               <label for="ark_how_much" class="field-label">Amount (sats)</label>
-              <input type="number" id="ark_how_much" name="how_much" min={1} required placeholder="sats" value={amount()}
+              <input type="number" id="ark_how_much" name="how_much" min={1} max={MAX_SATS} required placeholder="sats" value={amount()}
                 onInput={(e) => setAmount(e.currentTarget.value)} />
             </div>
           </Show>
-          <input type="submit" disabled={sendResult.pending}
+          <Show when={tooBig()}>
+            <p class="text-xs text-white/50 -mt-2">The faucet sends at most {MAX_SATS.toLocaleString("en-US")} sats.</p>
+          </Show>
+          <input type="submit" disabled={sendResult.pending || tooBig()}
             value={sendResult.pending ? "..." : pinned() ? `Send ${pinned()!.toLocaleString("en-US")} sats` : "Send with Arkade"}
             class="btn-primary" />
         </Form>
