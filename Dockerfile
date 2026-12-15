@@ -16,6 +16,9 @@ ARG VITE_FAUCET_API
 # Copy the rest of the application files into the container
 COPY . .
 
+# Run the unit tests
+RUN pnpm test
+
 # Build the application with the environment variables
 RUN VITE_FAUCET_API=$VITE_FAUCET_API \
     pnpm build

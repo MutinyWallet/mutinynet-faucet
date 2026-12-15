@@ -17,12 +17,17 @@ test("destinations that carry an amount pin it", () => {
   assert.equal(pinnedSats(`bitcoin:${BTC}?amount=0.0001`), 10_000);
   assert.equal(pinnedSats(`BITCOIN:${BTC.toUpperCase()}?AMOUNT=0.0001`), 10_000);
   assert.equal(pinnedSats(`bitcoin:?ark=${ARK}&amount=0.0005`), 50_000);
+  assert.equal(pinnedSats(`bitcoin:${BTC}?amount=21`), 2_100_000_000);
   // A URI's amount= can understate the invoice it carries; the larger one is what may be paid.
   assert.equal(pinnedSats(`bitcoin:${BTC}?amount=0.00000001&lightning=${INVOICE_21K}`), 21_000);
 });
 
 test("destinations without an amount leave it to the sender", () => {
-  for (const destination of ["", INVOICE_ANY, BTC, ARK, "alice@example.com", "LNURL1DP68GURN8GHJ7", `bitcoin:${BTC}`, `bitcoin:${BTC}?lightning=${INVOICE_ANY}`]) {
+  for (const destination of ["", INVOICE_ANY, BTC, ARK, "alice@example.com", "LNURL1DP68GURN8GHJ7", `bitcoin:${BTC}`, `bitcoin:${BTC}?lightning=${INVOICE_ANY}`,
+    // A zero amount is no amount, and only a bech32 data part makes an invoice.
+    "lntbs0n1qqqq", "lnbc10u1@example.com",
+    // BIP21 amounts are plain decimal BTC with at most eight places.
+    `bitcoin:${BTC}?amount=0x10`, `bitcoin:${BTC}?amount=1e-3`, `bitcoin:${BTC}?amount=0.000000001`, `bitcoin:${BTC}?amount=-1`, `bitcoin:${BTC}?amount=0`, `bitcoin:${BTC}?amount=.5`]) {
     assert.equal(pinnedSats(destination), undefined, destination);
   }
 });
