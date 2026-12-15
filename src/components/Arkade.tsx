@@ -1,12 +1,14 @@
 import { Match, Show, Switch, createSignal } from "solid-js";
 import { createRouteAction } from "solid-start";
 import { api } from "~/api/client";
+import { pinnedSats } from "./destinationAmount";
 
 const SIMPLE_BUTTON = "btn-secondary mt-2";
 
 const RAILS: Record<string, string> = {
   ark: "Arkade",
-  lightning: "Lightning (Arkade swap)",
+  lightning: "Lightning (Arkade Intents)",
+  "onchain-swap": "on-chain (Arkade Intents)",
   onchain: "on-chain (next batch)",
 };
 
@@ -41,10 +43,13 @@ function Result(props: { result: any; error: any }) {
 }
 
 export function Arkade() {
+  const [typed, setTyped] = createSignal("");
   const [amount, setAmount] = createSignal("50000");
+  const pinned = () => pinnedSats(typed());
   const [sendResult, { Form }] = createRouteAction(async (formData: FormData) => {
-    const sats = parseInt(formData.get("how_much")?.toString() ?? "50000");
     const destination = (formData.get("destination")?.toString() ?? "").replace(/^"|"$/g, "").trim();
+    // The backend reads sats as a ceiling, so a destination's own amount stands in for the hidden field.
+    const sats = pinnedSats(destination) ?? parseInt(formData.get("how_much")?.toString() ?? "50000");
 
     const res = await api.post("api/arkade", { address: destination, sats });
     if (!res.ok) {
@@ -75,20 +80,21 @@ export function Arkade() {
       </Match>
       <Match when={true}>
         <Form class="flex flex-col gap-4">
-          <div class="grid sm:grid-cols-[12rem_1fr] gap-4">
-            <div class="flex flex-col gap-2">
+          <div class="flex flex-col gap-2">
+            <label for="destination" class="field-label">Destination</label>
+            <input type="text" id="destination" name="destination" required value={typed()}
+              onInput={(e) => setTyped(e.currentTarget.value)}
+              placeholder="tark1…, tb1…, lntbs…, user@domain, bitcoin:…" />
+          </div>
+          <Show when={typed().trim() && pinned() === undefined}>
+            <div class="flex flex-col gap-2 sm:w-48">
               <label for="ark_how_much" class="field-label">Amount (sats)</label>
-              <input type="number" id="ark_how_much" name="how_much" min={1} placeholder="sats" value={amount()}
+              <input type="number" id="ark_how_much" name="how_much" min={1} required placeholder="sats" value={amount()}
                 onInput={(e) => setAmount(e.currentTarget.value)} />
             </div>
-            <div class="flex flex-col gap-2">
-              <label for="destination" class="field-label">Destination</label>
-              <input type="text" id="destination" name="destination" placeholder="tark1…, tb1…, lntbs…, user@domain, bitcoin:…" />
-            </div>
-          </div>
-          <p class="text-xs text-white/50 -mt-2">An invoice's own amount is used if it is lower.</p>
+          </Show>
           <input type="submit" disabled={sendResult.pending}
-            value={sendResult.pending ? "..." : "Send with Arkade"}
+            value={sendResult.pending ? "..." : pinned() ? `Send ${pinned()!.toLocaleString("en-US")} sats` : "Send with Arkade"}
             class="btn-primary" />
         </Form>
       </Match>
