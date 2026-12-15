@@ -3,7 +3,8 @@
   "scripts": {
     "dev": "solid-start dev",
     "build": "node scripts/generate-agent-skills.mjs && solid-start build",
-    "start": "solid-start start"
+    "start": "solid-start start",
+    "test": "node --test"
   },
   "type": "module",
   "devDependencies": {
